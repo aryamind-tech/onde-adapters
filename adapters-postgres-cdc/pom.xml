@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.onde.adapters</groupId>
+        <artifactId>onde-adapters-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>adapters-postgres-cdc</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Onde Adapters :: PostgreSQL CDC</name>
+    <description>
+        Adapter that streams PostgreSQL logical-replication changes onto
+        an Onde producer chain via the Debezium embedded engine.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.onde.adapters</groupId>
+            <artifactId>adapters-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.onde</groupId>
+            <artifactId>onde-sdk-java</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.debezium</groupId>
+            <artifactId>debezium-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.debezium</groupId>
+            <artifactId>debezium-embedded</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.debezium</groupId>
+            <artifactId>debezium-connector-postgres</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
