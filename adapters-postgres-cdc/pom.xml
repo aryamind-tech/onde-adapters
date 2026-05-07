@@ -26,8 +26,8 @@
             <artifactId>adapters-core</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.onde</groupId>
-            <artifactId>onde-sdk-java</artifactId>
+            <groupId>ma.aryamind.onde</groupId>
+            <artifactId>onde-sdk-java-core</artifactId>
         </dependency>
 
         <dependency>

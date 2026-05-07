@@ -77,9 +77,19 @@
         <required.maven.version>3.9.0</required.maven.version>
         <required.java.version>21</required.java.version>
 
-        <!-- Onde SDK. Resolved from Maven local until onde-sdk-java is
-             published to Central. -->
-        <onde-sdk.version>0.1.0-SNAPSHOT</onde-sdk.version>
+        <!-- Onde SDK versions. Two artifacts, two version properties so a
+             future bump of either the public Apache 2.0 core or the
+             proprietary pro module is a single edit. Per the 07.06 split
+             (see onde-sdk-java/SDK_SPLIT_DECISION.md): core is the public
+             Maven Central artifact (v1 launch); pro ships privately with
+             commercial licenses and is currently a placeholder.
+
+             onde.sdk.pro.version is declared even though no adapter
+             consumes pro yet — opting into pro is per-module via an
+             explicit dependency, but the version pin lives here so the
+             choice stays auditable when adapters do start using it. -->
+        <onde.sdk.core.version>0.1.0-SNAPSHOT</onde.sdk.core.version>
+        <onde.sdk.pro.version>0.1.0-SNAPSHOT</onde.sdk.pro.version>
 
         <!-- Connector library versions. Each connector pulls only what it
              needs — no AWS SDK in Postgres or Kafka modules, no Debezium
@@ -104,9 +114,14 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
+                <groupId>ma.aryamind.onde</groupId>
+                <artifactId>onde-sdk-java-core</artifactId>
+                <version>${onde.sdk.core.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>io.onde</groupId>
-                <artifactId>onde-sdk-java</artifactId>
-                <version>${onde-sdk.version}</version>
+                <artifactId>onde-sdk-java-pro</artifactId>
+                <version>${onde.sdk.pro.version}</version>
             </dependency>
 
             <!-- Internal connect-core utility module. The three connectors

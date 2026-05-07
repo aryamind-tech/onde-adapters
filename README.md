@@ -23,23 +23,80 @@ commit per SPEC_DECISIONS.md D23).
 ## Standalone operation
 
 Each adapter module works standalone. Build and test individual adapters
-with `onde-protocol` and `onde-verify` available locally:
+with the Apache 2.0 prerequisites installed locally:
 
 ```
-cd ~/projects/onde-protocol && mvn install
-cd ~/projects/onde-verify  && mvn install
+cd ~/projects/onde-protocol         && mvn install
+cd ~/projects/onde-verify           && mvn install
+cd ~/projects/onde-sdk-java         && mvn install   # publishes onde-sdk-java-core
+cd ~/projects/onde-witness/witness-core && mvn install  # only kafka-bridge needs this
 cd ~/projects/onde-adapters/adapters-postgres-cdc && mvn -o clean verify
 ```
 
-Each adapter does not require the others to be present. None of them
-require Onde Store, Onde Witness, or Onde Connect to be deployed.
+Each adapter does not require the other adapter modules to be present.
+None of them require Onde Store, the Onde Witness server, or Onde
+Connect to be deployed.
 
 ## Modules
 
 - `adapters-core` — `OndeConnector` lifecycle interface
 - `adapters-postgres-cdc` — Debezium-based CDC for PostgreSQL
-- `adapters-kafka-bridge` — bidirectional Kafka bridge
+- `adapters-kafka-bridge` — Kafka `EventSource` for the Onde Witness server
 - `adapters-s3-sink` — S3 archival sink
+
+## SDK dependency
+
+After the SDK split (prompt 07.06, 2026-05-07) `onde-sdk-java` was
+renamed to `onde-sdk-java-core`. Adapters that need to construct or
+sign Onde events depend on **`io.onde:onde-sdk-java-core`** (Apache
+2.0) — currently `adapters-postgres-cdc` and `adapters-s3-sink`
+declare the dep against the day they wire actual producer-side event
+emission; `adapters-core` and `adapters-kafka-bridge` do not consume
+the SDK directly today.
+
+The full per-symbol audit lives in
+[`SDK_DEPENDENCY_AUDIT.md`](SDK_DEPENDENCY_AUDIT.md) — produced for
+prompt 07.06.1 (2026-05-07) — which records:
+
+- which `io.onde.sdk.*` imports each adapter uses (today: none),
+- the license-direction check (BUSL adapters → Apache `core` and
+  proprietary `pro` are both permitted),
+- discrepancies between the 07.06.1 prompt template (groupId,
+  STRATEGY_DECISIONS.md, module count) and current repo state.
+
+**Maven Central note:** `onde-sdk-java-core` will be available on
+Maven Central via prompt 07.01; until then it resolves from the
+local Maven repository. `onde-sdk-java-pro` is delivered privately
+and is not — and must never be — promoted to Central.
+
+Production-grade SDK features — fluent producer with batching, causal
+context propagation, consumer-side reorder buffer, lifecycle API,
+aggregation runtime — live in the proprietary
+**`io.onde:onde-sdk-java-pro`** module bundled with commercial Onde
+licenses. The adapters in this BUSL repo are permitted to depend on
+`onde-sdk-java-pro` when a future adapter needs those features; add
+the dependency explicitly per-module rather than promoting it via the
+parent's `dependencyManagement` so the choice stays auditable.
+
+```xml
+<!-- Apache 2.0 core (already wired; pulled in by postgres-cdc and s3-sink) -->
+<dependency>
+    <groupId>io.onde</groupId>
+    <artifactId>onde-sdk-java-core</artifactId>
+</dependency>
+
+<!-- Proprietary pro (NOT currently wired — opt-in per adapter as needed) -->
+<dependency>
+    <groupId>io.onde</groupId>
+    <artifactId>onde-sdk-java-pro</artifactId>
+    <version>0.1.0-SNAPSHOT</version>  <!-- not yet versioned via the parent -->
+</dependency>
+```
+
+License compatibility: BUSL → Apache 2.0 is one-way compatible
+(Apache 2.0 grants are sufficient for any downstream license),
+and BUSL adapters consuming proprietary `onde-sdk-java-pro` is
+internally consistent — both are commercial Aryamind code.
 
 ## Relationship to other Onde modules
 

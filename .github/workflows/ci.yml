@@ -17,10 +17,12 @@ jobs:
         with:
           path: onde-connect
 
-      # The connect modules depend on io.onde:onde-sdk-java, which is not
+      # The connect modules depend on io.onde:onde-sdk-java-core (renamed
+      # from io.onde:onde-sdk-java per the 07.06 SDK split), which is not
       # yet published to Maven Central. Check out the sibling repo and
       # install it to the local Maven repository so the connect build can
-      # resolve it.
+      # resolve it. The GitHub repo name is still onde-sdk-java; only the
+      # produced artifactId changed.
       - name: Checkout onde-sdk-java
         uses: actions/checkout@v4
         with:
