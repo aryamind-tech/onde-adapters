@@ -1,0 +1,3 @@
+# EventSourceFactory implementation in adapters-kafka-bridge.
+# WitnessServerApplication discovers this entry via ServiceLoader at startup.
+io.onde.adapters.kafka.KafkaEventSourceFactory

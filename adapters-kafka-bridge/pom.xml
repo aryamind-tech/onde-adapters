@@ -16,19 +16,33 @@
 
     <name>Onde Adapters :: Kafka Bridge</name>
     <description>
-        Adapter that bridges a Kafka topic onto an Onde producer chain
-        (or vice versa) using the standard kafka-clients consumer and
-        producer APIs.
+        Kafka EventSource for Onde Witness. Implements the witness-core
+        EventSource SPI; the Witness server discovers the
+        KafkaEventSourceFactory via ServiceLoader at startup. Per the
+        Option B distribution model (SPEC_DECISIONS.md D25 / D31), this
+        artifact ships in exactly one Witness flavor —
+        aryamind/onde-witness:0.1.0-kafka — selected by the Maven
+        profile in onde-witness's parent pom.
     </description>
 
+    <properties>
+        <onde-witness.version>0.1.0-SNAPSHOT</onde-witness.version>
+        <testcontainers.version>1.21.4</testcontainers.version>
+    </properties>
+
     <dependencies>
+        <!-- The witness-core SPI we implement. -->
+        <dependency>
+            <groupId>io.onde</groupId>
+            <artifactId>witness-core</artifactId>
+            <version>${onde-witness.version}</version>
+        </dependency>
+
+        <!-- Legacy adapters-core OndeConnector type retained until
+             D31c's post-week-6 cleanup removes it. -->
         <dependency>
             <groupId>io.onde.adapters</groupId>
             <artifactId>adapters-core</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.onde</groupId>
-            <artifactId>onde-sdk-java</artifactId>
         </dependency>
 
         <dependency>
@@ -41,9 +55,36 @@
             <artifactId>slf4j-api</artifactId>
         </dependency>
 
+        <!-- Testcontainers Kafka for the integration test. -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>kafka</artifactId>
+            <version>${testcontainers.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${testcontainers.version}</version>
+            <scope>test</scope>
+        </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>3.26.3</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>2.0.16</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
