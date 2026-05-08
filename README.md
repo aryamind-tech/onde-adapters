@@ -15,9 +15,7 @@ post-MVP, customer-driven.
 
 Proprietary commercial license — see [`LICENSE`](LICENSE). Source-available
 to paying customers under NDA; redistribution prohibited; no auto-conversion
-to open source. The earlier BUSL 1.1 plan was reverted in 09.03 per
-[`STRATEGY_DECISIONS.md`](https://github.com/aryamind-tech/onde/blob/main/docs/STRATEGY_DECISIONS.md)
-§S6.
+to open source.
 
 ## Standalone operation
 
