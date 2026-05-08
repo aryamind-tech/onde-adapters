@@ -7,18 +7,17 @@ SPEC_DECISIONS.md D22).
 
 ## Status
 
-Post-v1 parking. Commercial — BUSL 1.1 licensed.
-
-These adapters are Onde Witness building blocks. They will be activated
-when Onde Witness ships (currently planned for week 6 per the strategic
-review). For now, this repo holds the code in maintenance state —
-buildable but not actively developed.
+Commercial-tier. Proprietary commercial license. Kafka adapter shipped at
+v0.1.0 alongside Onde Witness; Postgres CDC, S3 polling, webhooks
+post-MVP, customer-driven.
 
 ## License
 
-Business Source License 1.1. Converts to Apache License 2.0 on the
-Change Date. See LICENSE.txt for parameters (to be added in a follow-up
-commit per SPEC_DECISIONS.md D23).
+Proprietary commercial license — see [`LICENSE`](LICENSE). Source-available
+to paying customers under NDA; redistribution prohibited; no auto-conversion
+to open source. The earlier BUSL 1.1 plan was reverted in 09.03 per
+[`STRATEGY_DECISIONS.md`](https://github.com/aryamind-tech/onde/blob/main/docs/STRATEGY_DECISIONS.md)
+§S6.
 
 ## Standalone operation
 
@@ -59,7 +58,7 @@ The full per-symbol audit lives in
 prompt 07.06.1 (2026-05-07) — which records:
 
 - which `io.onde.sdk.*` imports each adapter uses (today: none),
-- the license-direction check (BUSL adapters → Apache `core` and
+- the license-direction check (proprietary adapters → Apache `core` and
   proprietary `pro` are both permitted),
 - discrepancies between the 07.06.1 prompt template (groupId,
   STRATEGY_DECISIONS.md, module count) and current repo state.
@@ -73,7 +72,7 @@ Production-grade SDK features — fluent producer with batching, causal
 context propagation, consumer-side reorder buffer, lifecycle API,
 aggregation runtime — live in the proprietary
 **`io.onde:onde-sdk-java-pro`** module bundled with commercial Onde
-licenses. The adapters in this BUSL repo are permitted to depend on
+licenses. The adapters in this proprietary repo are permitted to depend on
 `onde-sdk-java-pro` when a future adapter needs those features; add
 the dependency explicitly per-module rather than promoting it via the
 parent's `dependencyManagement` so the choice stays auditable.
@@ -93,9 +92,9 @@ parent's `dependencyManagement` so the choice stays auditable.
 </dependency>
 ```
 
-License compatibility: BUSL → Apache 2.0 is one-way compatible
-(Apache 2.0 grants are sufficient for any downstream license),
-and BUSL adapters consuming proprietary `onde-sdk-java-pro` is
+License compatibility: proprietary commercial → Apache 2.0 is one-way
+compatible (Apache 2.0 grants are sufficient for any downstream license),
+and proprietary adapters consuming proprietary `onde-sdk-java-pro` is
 internally consistent — both are commercial Aryamind code.
 
 ## Relationship to other Onde modules
@@ -111,9 +110,9 @@ Per spec v2.3 §"Onde Modular Architecture":
 
 - `onde-protocol` (Apache 2.0) — protocol/event engine, dependency
 - `onde-verify` (Apache 2.0) — verification library, dependency
-- **`onde-adapters` (this repo, BUSL)** — adapter framework
-- `onde-witness` (BUSL) — proof-generation service that will consume
-  these adapters when implementation lands
+- **`onde-adapters` (this repo, proprietary commercial)** — adapter framework
+- `onde-witness` (proprietary commercial) — proof-generation service that consumes
+  these adapters at runtime
 
 ## History
 
