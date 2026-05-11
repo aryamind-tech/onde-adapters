@@ -12,23 +12,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout onde-connect
+      - name: Checkout onde-adapters
         uses: actions/checkout@v4
         with:
-          path: onde-connect
+          path: onde-adapters
 
-      # The connect modules depend on io.onde:onde-sdk-java-core (renamed
-      # from io.onde:onde-sdk-java per the 07.06 SDK split), which is not
-      # yet published to Maven Central. Check out the sibling repo and
-      # install it to the local Maven repository so the connect build can
-      # resolve it. The GitHub repo name is still onde-sdk-java; only the
-      # produced artifactId changed.
-      - name: Checkout onde-sdk-java
+      # adapters-kafka-bridge declares a compile dep on io.onde:witness-core
+      # which is NOT yet published to GitHub Packages (snapshot-publish for
+      # witness is a LAUNCH.01 follow-up). Sibling-clone onde-witness and
+      # install witness-core into the local Maven cache so the subsequent
+      # adapters build can resolve it. onde-sdk-java-core / onde-protocol
+      # now resolve from GitHub Packages via the <repositories> entries
+      # in adapters' poms (LAUNCH.01 adapters resolution fix).
+      - name: Checkout onde-witness (witness-core source)
         uses: actions/checkout@v4
         with:
-          repository: aryamind-tech/onde-sdk-java
-          token: ${{ secrets.GH_PAT }}
-          path: onde-sdk-java
+          repository: aryamind-tech/onde-witness
+          token: ${{ secrets.ONDE_CROSS_REPO_PAT }}
+          path: onde-witness
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -37,12 +38,23 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Install onde-sdk-java to local Maven
-        working-directory: onde-sdk-java
-        # Skip spotless/checkstyle here — the SDK runs them in its own
-        # CI; this step only needs to materialize the artifact locally.
-        run: mvn -B -ntp clean install -DskipTests -Dspotless.check.skip=true -Dcheckstyle.skip=true
+      - name: Install witness-core into local Maven cache
+        working-directory: onde-witness
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          # Cross-repo dep resolution (onde-protocol / onde-verify /
+          # onde-sdk-java) needs org-wide read access via PAT.
+          GITHUB_TOKEN_READ: ${{ secrets.ONDE_PACKAGES_PAT }}
+          GITHUB_TOKEN: ${{ secrets.ONDE_PACKAGES_PAT }}
+        run: mvn -B -ntp -s settings.xml -DskipTests -Dspotless.check.skip=true -Dcheckstyle.skip=true -pl witness-core -am install
 
       - name: Build & test
-        working-directory: onde-connect
-        run: mvn -B -ntp spotless:check checkstyle:check clean verify
+        working-directory: onde-adapters
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          # adapters' settings.xml uses ${env.GITHUB_TOKEN_READ} for the
+          # cross-repo <server> entries (github-onde-protocol /
+          # github-onde-sdk-java / github-onde-witness).
+          GITHUB_TOKEN_READ: ${{ secrets.ONDE_PACKAGES_PAT }}
+          GITHUB_TOKEN: ${{ secrets.ONDE_PACKAGES_PAT }}
+        run: mvn -B -ntp -s settings.xml spotless:check checkstyle:check clean verify
