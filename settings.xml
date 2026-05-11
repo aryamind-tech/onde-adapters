@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Maven settings used by CI and local devs to resolve cross-repo
+  snapshots from GitHub Packages while installing onde-adapters.
+
+  Each <server> id matches an <id> declared in pom.xml <repositories>.
+  Maven looks up credentials by id at request time, so a missing entry
+  yields an unauthenticated request to maven.pkg.github.com and HTTP
+  401 — see onde-witness/onde-verify settings.xml for the same pattern.
+
+  For local use, export GITHUB_ACTOR and a personal access token (scope:
+  read:packages on aryamind-tech/*, or `repo` which also grants package
+  read per GitHub docs) as GITHUB_TOKEN_READ before invoking
+  `mvn -s settings.xml`.
+
+  CI (onde-witness ci.yml / build-witness.yml) invokes
+  `mvn -s settings.xml install` from inside this repo so this file is
+  picked up automatically.
+
+  Consumer-only repo: no own-repo Maven publish path here yet
+  (snapshot-publish.yml is a LAUNCH.01 follow-up).
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
+                              https://maven.apache.org/xsd/settings-1.0.0.xsd">
+  <servers>
+    <server>
+      <id>github-onde-protocol</id>
+      <username>${env.GITHUB_ACTOR}</username>
+      <password>${env.GITHUB_TOKEN_READ}</password>
+    </server>
+    <server>
+      <id>github-onde-sdk-java</id>
+      <username>${env.GITHUB_ACTOR}</username>
+      <password>${env.GITHUB_TOKEN_READ}</password>
+    </server>
+    <server>
+      <id>github-onde-witness</id>
+      <username>${env.GITHUB_ACTOR}</username>
+      <password>${env.GITHUB_TOKEN_READ}</password>
+    </server>
+  </servers>
+</settings>

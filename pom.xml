@@ -111,6 +111,39 @@
         <google-java-format.version>1.22.0</google-java-format.version>
     </properties>
 
+    <!--
+        GitHub Packages repositories. Required so `mvn install` inside
+        onde-adapters (invoked standalone by onde-witness CI before the
+        witness build) can resolve ma.aryamind.onde:onde-sdk-java-core
+        and (future) io.onde:witness-core snapshots without relying on a
+        pre-populated local Maven cache.
+
+        Auth is supplied by the consumer's settings.xml (a sibling file
+        is committed at this repo root, used via `mvn -s settings.xml`).
+        The witness CI workflow passes GITHUB_ACTOR + GITHUB_TOKEN_READ
+        env vars expected by that settings.xml.
+    -->
+    <repositories>
+        <repository>
+            <id>github-onde-protocol</id>
+            <url>https://maven.pkg.github.com/aryamind-tech/onde-protocol</url>
+            <snapshots><enabled>true</enabled></snapshots>
+            <releases><enabled>true</enabled></releases>
+        </repository>
+        <repository>
+            <id>github-onde-sdk-java</id>
+            <url>https://maven.pkg.github.com/aryamind-tech/onde-sdk-java</url>
+            <snapshots><enabled>true</enabled></snapshots>
+            <releases><enabled>true</enabled></releases>
+        </repository>
+        <repository>
+            <id>github-onde-witness</id>
+            <url>https://maven.pkg.github.com/aryamind-tech/onde-witness</url>
+            <snapshots><enabled>true</enabled></snapshots>
+            <releases><enabled>true</enabled></releases>
+        </repository>
+    </repositories>
+
     <dependencyManagement>
         <dependencies>
             <dependency>
