@@ -114,7 +114,7 @@ These are documented for the prompt template's maintainer; no fix made in this t
    migration tracked as future work.
 
 2. **STRATEGY_DECISIONS.md**: the prompt's "Spec references" cite this file. It does not exist
-   in `/home/othman/projects/`. The functionally equivalent decision record is
+   in `~/projects/`. The functionally equivalent decision record is
    [`../onde-sdk-java/SDK_SPLIT_DECISION.md`](../onde-sdk-java/SDK_SPLIT_DECISION.md), produced
    in prompt 07.06. Treated as authoritative for license boundaries.
 
